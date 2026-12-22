@@ -3,7 +3,7 @@
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://iv-prediction-rf-xgb-mlp.streamlit.app/)
 
 ## Projet
-La modélisation de la volatilité implicite ($\sigma$) est un enjeu central en finance quantitative et en gestion des risques. Ce projet compare et évalue les capacités d'apprentissage d'algorithmes avancés face aux imperfections du modèle analytique de Black-Scholes (notamment le *Smile de volatilité* et la *structure à terme*).
+La volatilité implicite ($\sigma$) n'a pas de formule fermée : on l'obtient en inversant numériquement Black-Scholes. Ce projet compare la capacité de trois algorithmes à apprendre cette inversion à partir du prix d'un call, du strike, de la maturité et du taux. Les données sont simulées : ce n'est pas une modélisation du smile observé sur un marché.
 
 Cette application interactive permet de comparer en temps réel les prédictions de trois modèles (**Random Forest**, **XGBoost** et un **Réseau de Neurones PyTorch MLP**) entraînés sur un jeu de données simulé de 100 000 options européennes, tout en intégrant une couche d'explicabilité financière (XAI).
 
@@ -30,9 +30,18 @@ Cette application interactive permet de comparer en temps réel les prédictions
 
 | Modèle | Score $R^2$ | MAE (Erreur Moyenne) | Avantage principal observé |
 | :--- | :--- | :--- | :--- |
-| **PyTorch MLP** | **0.9701** | **0.0146** | Lissage continu parfait pour les surfaces géométriques et le Smile. |
+| **PyTorch MLP** | **0.9701** | **0.0146** | Surfaces prédites lisses et continues. |
 | **XGBoost Opt** | 0.9637 | 0.0171 | Robustesse accrue sur les strikes extrêmes et inférence rapide. |
 | **Random Forest Opt** | 0.9122 | 0.0303 | Grande stabilité globale (Bagging) et interprétabilité directe. |
+
+---
+
+## Limites
+
+* **Données simulées :** les prix viennent de Black-Scholes avec un bruit de 2 %. La volatilité est tirée au hasard, indépendamment du strike et de la maturité : le jeu d'entraînement ne contient ni smile ni structure à terme.
+* **Smile dans l'application :** les courbes et surfaces traduisent la façon dont le modèle inverse les prix qu'on lui donne, pas un comportement de marché appris.
+* **Sous-jacent fixe :** l'entraînement est fait avec $S_0 = 100$. Les résultats pour d'autres valeurs de $S_0$ (animation) sortent du cadre appris et sont illustratifs.
+* **Jeux de test :** les arbres sont évalués sur 20 % des données, le MLP sur la moitié de ces 20 % (l'autre moitié sert de validation). L'écart entre XGBoost et le MLP est faible et doit être lu avec cette réserve.
 
 ---
 
